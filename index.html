@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Placement Drive & Application Tracker</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Lora:wght@500;600&family=Inter:wght@400;500;600;700&display=swap');
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Inter', sans-serif; background: #F5F1E7; color: #241F14; }
+  header { background: #FBF8F1; border-bottom: 1px solid #E4DCC8; padding: 24px 32px 0; }
+  h1 { font-family: 'Lora', serif; font-size: 26px; margin: 4px 0 18px; }
+  .eyebrow { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #8A7A55; font-weight: 700; }
+  nav { display: flex; gap: 4px; }
+  nav button { border: none; background: none; padding: 9px 15px; font-size: 14px; font-weight: 500; color: #8A7A55; cursor: pointer; border-bottom: 2px solid transparent; font-family: 'Inter', sans-serif; }
+  nav button.active { color: #241F14; font-weight: 600; border-bottom: 2px solid #241F14; }
+  main { max-width: 1000px; margin: 0 auto; padding: 24px 32px 60px; }
+  .card { background: #FBF8F1; border: 1px solid #E4DCC8; border-radius: 6px; padding: 16px 18px; margin-bottom: 18px; }
+  .grid { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 24px; }
+  .stat { flex: 1 1 160px; min-width: 150px; }
+  .stat .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #8A7A55; font-weight: 600; margin-bottom: 8px; }
+  .stat .value { font-family: 'Lora', serif; font-size: 26px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 10px 12px; font-size: 13.5px; }
+  th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #8A7A55; font-weight: 600; border-bottom: 1px solid #E4DCC8; }
+  tbody tr { border-bottom: 1px solid #ECE5D2; }
+  input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid #DCD2B8; border-radius: 5px; font-size: 14px; font-family: 'Inter', sans-serif; margin-bottom: 12px; background: #FFFDF8; color: #241F14; }
+  textarea { min-height: 70px; resize: vertical; }
+  label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #8A7A55; font-weight: 600; display: block; margin-bottom: 5px; }
+  button.primary { padding: 9px 16px; border-radius: 5px; border: 1px solid #241F14; background: #241F14; color: #FBF8F1; font-weight: 600; font-size: 13px; cursor: pointer; }
+  .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+  .section-head h3 { font-family: 'Lora', serif; font-size: 17px; margin: 0; }
+  .bar-track { background: #ECE5D2; border-radius: 4px; height: 8px; width: 100%; overflow: hidden; }
+  .bar-fill { background: #639922; height: 100%; }
+  .term { display: inline-block; background: #FAEEDA; color: #633806; border: 1px solid #EF9F27; border-radius: 3px; padding: 2px 7px; font-size: 11px; font-weight: 700; margin: 2px 3px 0 0; text-transform: uppercase; letter-spacing: 0.04em; }
+  .hidden { display: none; }
+  .muted { color: #9C8F6E; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Office of Placements — Register</div>
+  <h1>Drive &amp; Application Tracker</h1>
+  <nav>
+    <button class="tab-btn active" data-tab="dashboard">Dashboard</button>
+    <button class="tab-btn" data-tab="students">Students</button>
+    <button class="tab-btn" data-tab="companies">Companies</button>
+    <button class="tab-btn" data-tab="match">Match (RAG)</button>
+    <button class="tab-btn" data-tab="ask">Ask</button>
+  </nav>
+</header>
+
+<main>
+
+  <section id="tab-dashboard">
+    <div class="grid" id="stat-grid"></div>
+  </section>
+
+  <section id="tab-students" class="hidden">
+    <div class="section-head">
+      <h3>Students on the register</h3>
+    </div>
+    <div class="card">
+      <label>Full name</label>
+      <input id="s-name" placeholder="e.g. Riya Nair" />
+      <label>Roll number</label>
+      <input id="s-roll" placeholder="e.g. CS21B050" />
+      <label>Branch</label>
+      <input id="s-branch" placeholder="e.g. CSE" />
+      <label>Resume / skills summary</label>
+      <textarea id="s-resume" placeholder="Python, FastAPI, REST APIs, PostgreSQL..."></textarea>
+      <button class="primary" onclick="addStudent()">Add student</button>
+    </div>
+    <div class="card" style="padding:0; overflow:hidden;">
+      <table><thead><tr><th>Name</th><th>Roll no.</th><th>Branch</th><th>Resume snippet</th></tr></thead>
+      <tbody id="student-rows"></tbody></table>
+    </div>
+  </section>
+
+  <section id="tab-companies" class="hidden">
+    <div class="section-head">
+      <h3>Companies on the register</h3>
+    </div>
+    <div class="card">
+      <label>Company name</label>
+      <input id="c-name" placeholder="e.g. Ridgeline Softworks" />
+      <label>Role offered</label>
+      <input id="c-role" placeholder="e.g. Backend Engineer" />
+      <label>CTC (LPA)</label>
+      <input id="c-ctc" type="number" step="0.1" placeholder="e.g. 8.5" />
+      <label>Application deadline</label>
+      <input id="c-deadline" type="date" />
+      <label>Job description</label>
+      <textarea id="c-jd" placeholder="Looking for a backend engineer with Python, FastAPI, PostgreSQL..."></textarea>
+      <button class="primary" onclick="addCompany()">Add company</button>
+    </div>
+    <div class="card" style="padding:0; overflow:hidden;">
+      <table><thead><tr><th>Company</th><th>Role</th><th>CTC</th><th>Deadline</th></tr></thead>
+      <tbody id="company-rows"></tbody></table>
+    </div>
+  </section>
+
+  <section id="tab-match" class="hidden">
+    <div class="section-head">
+      <h3>Resume &rarr; JD matching</h3>
+    </div>
+    <div class="card">
+      <label>Select company</label>
+      <select id="match-company"></select>
+      <button class="primary" onclick="runMatch()">Find best-fit students</button>
+    </div>
+    <div id="match-results"></div>
+  </section>
+
+  <section id="tab-ask" class="hidden">
+    <div class="section-head">
+      <h3>Ask the placement bot</h3>
+    </div>
+    <div class="card">
+      <label>Your question</label>
+      <input id="ask-input" placeholder="e.g. Veridian Systems ku last date eppo?" />
+      <button class="primary" onclick="runAsk()">Ask</button>
+      <div class="muted" style="margin-top:10px;">Try one of these:</div>
+      <div style="margin-top:6px;">
+        <button class="primary" style="background:#FBF8F1;color:#241F14;margin:2px 4px 2px 0;" onclick="askExample('What is the deadline for Veridian Systems?')">English</button>
+        <button class="primary" style="background:#FBF8F1;color:#241F14;margin:2px 4px 2px 0;" onclick="askExample('Veridian Systems ku last date eppo?')">Tanglish (mixed)</button>
+        <button class="primary" style="background:#FBF8F1;color:#241F14;margin:2px 4px 2px 0;" onclick="askExample('Can you write my resignation letter?')">Out of scope</button>
+      </div>
+    </div>
+    <div id="ask-result"></div>
+  </section>
+
+</main>
+
+<script>
+const API = "http://localhost:8000";
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+    document.getElementById('tab-' + btn.dataset.tab).classList.remove('hidden');
+    if (btn.dataset.tab === 'dashboard') loadDashboard();
+    if (btn.dataset.tab === 'students') loadStudents();
+    if (btn.dataset.tab === 'companies') loadCompanies();
+    if (btn.dataset.tab === 'match') loadCompanyOptions();
+  });
+});
+
+async function loadDashboard() {
+  const res = await fetch(`${API}/dashboard`);
+  const d = await res.json();
+  const stats = [
+    ['Companies visiting', d.companies],
+    ['Applications logged', d.applications],
+    ['Shortlisted or further', d.shortlisted_or_further],
+    ['Offers made', d.offers],
+    ['Placement rate', d.placement_rate + '%'],
+  ];
+  document.getElementById('stat-grid').innerHTML = stats.map(([label, value]) => `
+    <div class="card stat">
+      <div class="label">${label}</div>
+      <div class="value">${value}</div>
+    </div>`).join('');
+}
+
+async function loadStudents() {
+  const res = await fetch(`${API}/students`);
+  const students = await res.json();
+  document.getElementById('student-rows').innerHTML = students.map(s => `
+    <tr>
+      <td style="font-weight:600">${s.name}</td>
+      <td>${s.roll}</td>
+      <td>${s.branch}</td>
+      <td class="muted">${(s.resume_text || '').slice(0, 60)}${s.resume_text.length > 60 ? '…' : ''}</td>
+    </tr>`).join('');
+}
+
+async function addStudent() {
+  const body = {
+    name: document.getElementById('s-name').value,
+    roll: document.getElementById('s-roll').value,
+    branch: document.getElementById('s-branch').value,
+    resume_text: document.getElementById('s-resume').value,
+  };
+  if (!body.name || !body.roll) return;
+  await fetch(`${API}/students`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  ['s-name','s-roll','s-branch','s-resume'].forEach(id => document.getElementById(id).value = '');
+  loadStudents();
+}
+
+async function loadCompanies() {
+  const res = await fetch(`${API}/companies`);
+  const companies = await res.json();
+  document.getElementById('company-rows').innerHTML = companies.map(c => `
+    <tr>
+      <td style="font-weight:600">${c.name}</td>
+      <td>${c.role}</td>
+      <td>${c.ctc}</td>
+      <td>${c.deadline || '—'}</td>
+    </tr>`).join('');
+}
+
+async function addCompany() {
+  const body = {
+    name: document.getElementById('c-name').value,
+    role: document.getElementById('c-role').value,
+    ctc: parseFloat(document.getElementById('c-ctc').value) || 0,
+    deadline: document.getElementById('c-deadline').value || null,
+    jd_text: document.getElementById('c-jd').value,
+  };
+  if (!body.name) return;
+  await fetch(`${API}/companies`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  ['c-name','c-role','c-ctc','c-deadline','c-jd'].forEach(id => document.getElementById(id).value = '');
+  loadCompanies();
+}
+
+async function loadCompanyOptions() {
+  const res = await fetch(`${API}/companies`);
+  const companies = await res.json();
+  document.getElementById('match-company').innerHTML = companies.map(c =>
+    `<option value="${c.id}">${c.name} — ${c.role}</option>`).join('');
+}
+
+async function runMatch() {
+  const companyId = document.getElementById('match-company').value;
+  if (!companyId) return;
+  const res = await fetch(`${API}/match/${companyId}`);
+  const results = await res.json();
+  const box = document.getElementById('match-results');
+  if (!results.length) {
+    box.innerHTML = `<p class="muted">No students with resume text to match yet.</p>`;
+    return;
+  }
+  box.innerHTML = results.map(r => `
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+        <strong>${r.student_name}</strong>
+        <span>${Math.round(r.score * 100)}% match</span>
+      </div>
+      <div class="bar-track" style="margin-bottom:10px;">
+        <div class="bar-fill" style="width:${Math.round(r.score * 100)}%"></div>
+      </div>
+      <div style="margin-bottom:8px;">${r.matched_terms.map(t => `<span class="term">${t}</span>`).join('')}</div>
+      <div class="muted">${r.explanation}</div>
+    </div>`).join('');
+}
+
+function askExample(text) {
+  document.getElementById('ask-input').value = text;
+  runAsk();
+}
+
+async function runAsk() {
+  const query = document.getElementById('ask-input').value;
+  if (!query.trim()) return;
+  const res = await fetch(`${API}/ask`, {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ query }),
+  });
+  const data = await res.json();
+  const box = document.getElementById('ask-result');
+  const badgeColor = data.confident ? '#EAF3DE' : '#FCEBEB';
+  const badgeText = data.confident ? '#27500A' : '#791F1F';
+  const badgeLabel = data.confident ? (data.intent || 'answered') : 'not sure';
+  box.innerHTML = `
+    <div class="card">
+      <div class="muted" style="margin-bottom:8px;">You asked: "${query}"</div>
+      <span class="term" style="background:${badgeColor}; color:${badgeText}; border-color:${badgeText};">${badgeLabel}</span>
+      <div style="margin-top:10px;">${data.answer}</div>
+    </div>`;
+}
+
+loadDashboard();
+</script>
+</body>
+</html>
